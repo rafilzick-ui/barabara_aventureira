@@ -1,0 +1,200 @@
+:root {
+    --mario-sky: #5c94fc;
+    --gold-premium: #ffd700;
+    --sand-beach: #f0cb85;
+    --ocean-deep: linear-gradient(to top, #011f4b, #005b96);
+    --sunset-sky: linear-gradient(to bottom, #ff4500, #ff8c00, #f8b195);
+    --terminal-green: #39ff14;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: 'Nunito', sans-serif; background-color: #000; color: #fff;
+    overflow: hidden; touch-action: none; width: 100vw; height: 100vh;
+}
+
+.screen {
+    width: 100vw; height: 100vh; position: absolute; top: 0; left: 0;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+}
+.hidden { display: none !important; opacity: 0; pointer-events: none; }
+.black-bg { background-color: #000; }
+.pixel-font { font-family: 'Press Start 2P', cursive; font-size: 11px; line-height: 1.6; text-align: center; }
+
+/* Botões Mecânicos e D-PAD */
+.btn-retro {
+    background-color: var(--gold-premium); color: #000; font-family: 'Press Start 2P', cursive;
+    font-size: 11px; padding: 16px 24px; border: 4px solid #fff; border-radius: 8px;
+    box-shadow: 0 6px 0 #b8860b, 0 10px 20px rgba(0,0,0,0.5); cursor: pointer; margin-top: 25px;
+}
+.btn-retro:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8860b; }
+
+.dpad-container { position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; z-index: 90; }
+.dpad-btn {
+    width: 85%; max-width: 340px; height: 65px; font-family: 'Press Start 2P', cursive;
+    font-size: 13px; color: #fff; background: linear-gradient(135deg, #e91e63, #c2185b);
+    border: 3px solid #fff; border-radius: 50px; box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+}
+.dpad-btn:active { background: #c2185b; transform: scale(0.98); }
+
+/* Personagens e engine básica de movimento */
+#game-world, #pipe-world, #beach-world, #boss-world {
+    position: absolute; width: 100vw; height: 100vh; top: 0; left: 0; overflow: hidden;
+}
+.char-sprite {
+    position: absolute; bottom: 75px; left: 15vw; width: 55px; height: 70px;
+    transition: left 0.3s cubic-bezier(0.1, 0.8, 0.3, 1); z-index: 30;
+}
+.svg-char { width: 100%; height: 100%; animation: walkingMotion 0.4s infinite alternate paused; }
+.char-walking .svg-char { animation-play-state: running; }
+
+@keyframes walkingMotion {
+    from { transform: translateY(0) rotate(-2deg); }
+    to { transform: translateY(-4px) rotate(2deg); }
+}
+
+/* FASE 1: AMBIENTE MARIO */
+.bg-mario { background: var(--mario-sky); border-bottom: 75px solid #4caf50; }
+.parallax-sky {
+    position: absolute; top: 10%; width: 200%; height: 80px;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><path d="M10 30 Q20 20 30 30 Q40 20 50 30 Q60 20 70 30 L70 40 L10 40 Z" fill="%23FFF" opacity="0.4"/></svg>') repeat-x;
+    background-size: 200px; animation: skyScroll 60s linear infinite;
+}
+.parallax-hills {
+    position: absolute; bottom: 75px; width: 200%; height: 120px;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><path d="M0 40 Q25 10 50 40 Q75 15 100 40 Z" fill="%23388E3C"/></svg>') repeat-x;
+    background-size: 300px; opacity: 0.8;
+}
+@keyframes skyScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+#stars-hud { position: absolute; top: 25px; left: 25px; font-family: 'Press Start 2P'; font-size: 15px; color: var(--gold-premium); text-shadow: 2px 2px #000; z-index: 40; }
+.world-star { position: absolute; bottom: 90px; right: 20vw; font-size: 35px; animation: starFloat 1.2s infinite alternate; }
+@keyframes starFloat { from { transform: translateY(0) scale(1); filter: drop-shadow(0 0 5px var(--gold-premium)); } to { transform: translateY(-12px) scale(1.1); filter: drop-shadow(0 0 20px var(--gold-premium)); } }
+
+/* Sequência de aproximação do castelo */
+.world-castle {
+    position: absolute; bottom: 75px; right: -150px; width: 140px; height: 140px;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="10" y="15" width="20" height="25" fill="%23d3d3d3"/><rect x="5" y="20" width="8" height="20" fill="%23a9a9a9"/><rect x="27" y="20" width="8" height="20" fill="%23a9a9a9"/><polygon points="10,15 20,5 30,15" fill="%23ff4d4d"/><rect x="17" y="30" width="6" height="10" fill="%235c4033"/></svg>') no-repeat;
+    background-size: contain; transition: all 3s ease-out; transform: scale(0.3); opacity: 0.5;
+}
+.castle-approach { transform: scale(2.8) translateX(-50px); bottom: 70px; opacity: 1; }
+
+/* QUIZ INTERATIVO */
+.quiz-box {
+    position: absolute; bottom: 130px; width: 90%; max-width: 360px; background: rgba(0,0,0,0.92);
+    border: 4px solid var(--gold-premium); border-radius: 12px; padding: 25px; z-index: 100;
+    box-shadow: 0 0 30px rgba(255,215,0,0.4); display: flex; flex-direction: column; align-items: center;
+}
+.quiz-opt {
+    width: 100%; background: #222; border: 2px solid #fff; color: #fff; padding: 12px;
+    margin-top: 10px; font-family: 'Nunito', sans-serif; font-size: 15px; border-radius: 6px; text-align: center;
+}
+.quiz-opt:active { background: var(--gold-premium); color: #000; }
+.feedback-text { font-size: 13px; font-weight: bold; margin-top: 10px; min-height: 18px; text-align: center; }
+
+/* FASE 2: CASTELO INTERIOR 3D */
+.bg-castle { background-color: #111; }
+.castle-perspective { position: absolute; width: 100%; height: 100%; perspective: 500px; overflow: hidden; }
+.castle-wall-texture { position: absolute; top: 0; width: 100%; height: 55vh; background: linear-gradient(to bottom, #4a3b2c, #2b2118); border-bottom: 8px solid var(--gold-premium); }
+.castle-chess-floor {
+    position: absolute; bottom: -30vh; width: 200%; height: 80vh; left: -50%;
+    background: repeating-conic-gradient(#a32222 0% 25%, #591111 0% 50%) 50% / 60px 60px;
+    transform: rotateX(72deg); transform-origin: top;
+}
+.gallery-scroller {
+    position: absolute; top: 12%; width: 100%; display: flex; overflow-x: auto;
+    padding: 30px 25px; gap: 35px; z-index: 20; align-items: center; -webkit-overflow-scrolling: touch;
+}
+.gallery-scroller::-webkit-scrollbar { display: none; }
+
+.frame-portal {
+    width: 200px; height: 200px; flex-shrink: 0; border: 10px ridge var(--gold-premium);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.9); background-size: cover; background-position: center;
+    position: relative; transition: transform 0.3s ease;
+}
+.frame-portal.zoomed-portal {
+    transform: scale(3.2) translateY(15px); z-index: 999; filter: brightness(1.5);
+}
+.frame-portal::before {
+    content: ''; position: absolute; width: 100%; height: 100%; top:0; left:0;
+    background: linear-gradient(45deg, rgba(255,215,0,0), rgba(255,215,0,0.3)); pointer-events: none;
+}
+
+#castle-exit-portal { position: absolute; top: 20%; display: flex; flex-direction: column; align-items: center; width: 90%; z-index: 30; text-align: center; }
+.gold-glow-btn {
+    font-family: 'Press Start 2P', cursive; font-size: 11px; background: rgba(0,0,0,0.85);
+    border: 3px solid var(--gold-premium); padding: 18px; border-radius: 8px; color: var(--gold-premium);
+    margin-top: 25px; animation: pulseGlow 1.5s infinite alternate; cursor: pointer;
+}
+@keyframes pulseGlow { from { box-shadow: 0 0 10px var(--gold-premium); } to { box-shadow: 0 0 30px var(--gold-premium), 0 0 10px #fff; } }
+
+/* CANO DO MARIO & PRAIA */
+.bg-pipe-zone { background: #000; border-bottom: 75px solid #222; }
+#mario-green-pipe {
+    position: absolute; bottom: 75px; right: 20vw; width: 75px; height: 95px;
+    background: linear-gradient(to right, #004d40, #00c853, #004d40); border: 3px solid #000; border-radius: 4px 4px 0 0;
+}
+#mario-green-pipe::before {
+    content: ''; position: absolute; top: 0; left: -6px; width: 81px; height: 30px;
+    background: linear-gradient(to right, #004d40, #00c853, #004d40); border: 3px solid #000; border-radius: 4px;
+}
+
+.bg-beach { background: var(--sunset-sky); border-bottom: 75px solid #e2b36f; }
+.sunset-gradient { position: absolute; bottom: 30vh; width: 100%; height: 150px; background: radial-gradient(circle at center, rgba(255,255,255,0.4) 0%, rgba(255,69,0,0) 70%); }
+.animated-ocean {
+    position: absolute; bottom: 75px; width: 100%; height: 22vh; background: #005b96; opacity: 0.85;
+    animation: waveMotion 3s ease-in-out infinite alternate; box-shadow: inset 0 15px 30px rgba(0,0,0,0.3);
+}
+@keyframes waveMotion { from { transform: translateY(0) scaleY(1); } to { transform: translateY(6px) scaleY(0.95); } }
+
+/* BOSS FIGHT AREA */
+.bg-boss-zone { background: linear-gradient(to bottom, #1a001a, #4d004d); border-bottom: 75px solid #331a33; }
+.villain-sprite { position: absolute; bottom: 90px; right: 35vw; animation: bossFloat 2.5s ease-in-out infinite alternate; }
+@keyframes bossFloat { from { transform: translateY(0); } to { transform: translateY(-15px); } }
+
+.speech-bubble {
+    position: absolute; top: -100px; right: -20px; width: 220px; background: #fff; color: #000;
+    padding: 12px; border-radius: 12px; font-weight: bold; font-size: 13px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+.speech-bubble::after { content: ''; position: absolute; bottom: -10px; left: 30px; border-width: 10px 10px 0; border-style: solid; border-color: #fff transparent; }
+
+.cage-structure { position: absolute; bottom: 75px; right: 10vw; width: 70px; height: 100px; border: 4px solid #757575; border-bottom: none; z-index: 10; }
+.cage-bars {
+    position: absolute; width: 100%; height: 100%;
+    background: repeating-linear-gradient(to right, transparent, transparent 10px, #757575 10px, #757575 14px);
+}
+.rafael-inside-sprite { position: absolute; bottom: 0; left: 15px; }
+
+/* TRANSICÕES CINEMATOGRÁFICAS */
+#cinema-flash { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #fff; z-index: 99999; pointer-events: none; transition: opacity 1.5s ease; }
+.ken-burns-container { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+.cinematic-photo { width: 100%; height: 100%; object-fit: contain; transform: scale(1); transition: opacity 2s ease-in; opacity: 0; }
+.photo-active { opacity: 1; animation: kenBurnsEffect 20s linear forwards; }
+@keyframes kenBurnsEffect { from { transform: scale(1); } to { transform: scale(1.15); } }
+.vignette-shadow { position: absolute; width: 100%; height: 100%; background: radial-gradient(circle, transparent 50%, rgba(0,0,0,0.9) 100%); pointer-events: none; }
+.pixel-caption { position: absolute; bottom: 12vh; font-family: 'Press Start 2P', cursive; font-size: 12px; color: var(--gold-premium); text-shadow: 2px 2px #000; width: 100%; text-align: center; z-index: 10; }
+
+/* VIEWPORT DA CARTA E TICKER */
+.letter-deep-bg { background: linear-gradient(to top, #0f0c20, #060210); }
+.letter-viewport { width: 88%; max-width: 500px; height: 85vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding-bottom: 40px; }
+.letter-viewport::-webkit-scrollbar { display: none; }
+.narrative-text { font-size: 19px; line-height: 1.7; font-weight: 300; text-align: center; width: 100%; margin-top: 30px; }
+.letter-paper { background: rgba(255,255,255,0.04); padding: 25px; border-left: 3px solid var(--gold-premium); font-size: 18px; line-height: 1.8; font-style: italic; font-weight: 300; text-align: left; border-radius: 0 12px 12px 0; width: 100%; margin-top: 20px; }
+
+#chronometer-container { margin-top: 45px; text-align: center; width: 100%; }
+.gold-gradient-text { text-shadow: 1px 1px 0px #000; margin-bottom: 20px; }
+.ticker-grid { font-family: 'Press Start 2P', cursive; font-size: 12px; line-height: 2.4; color: var(--gold-premium); text-align: center; }
+
+/* TELA OUTRO / RETRO TERMINAL */
+.stats-board { width: 85%; font-family: 'Nunito', sans-serif; font-size: 18px; line-height: 2; margin-bottom: 35px; color: #fff; }
+.terminal-box { width: 85%; max-width: 360px; font-family: 'Press Start 2P', cursive; color: var(--terminal-green); font-size: 10px; }
+.progress-track { width: 100%; height: 22px; border: 3px solid var(--terminal-green); margin: 15px 0; padding: 2px; }
+#progress-loading-fill { width: 0%; height: 100%; background: var(--terminal-green); }
+.title-love { font-family: 'Press Start 2P', cursive; font-size: 16px; color: var(--gold-premium); margin-top: 25px; }
+.blink { animation: textBlink 1s infinite alternate; }
+@keyframes textBlink { from { opacity: 1; } to { opacity: 0.3; } }
+
+/* Elementos de Partícula Flutuantes */
+.canvas-particle { position: absolute; pointer-events: none; z-index: 99; animation: floatUpward linear forwards; }
+@keyframes floatUpward { to { transform: translateY(-105vh) rotate(360deg); opacity: 0; } }
